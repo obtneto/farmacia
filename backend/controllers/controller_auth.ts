@@ -100,14 +100,22 @@ export default class Controller_Auth {
 
             if (!exist_user) {
 
-                usuarios.usu_usuario = usuario
-                usuarios.usu_nome_completo = user_data.fullname
-                usuarios.usu_nome_usual = user_data.fullname.split(' ')[0]
+                usuarios.usu_usuario = usuario;
+                usuarios.usu_nome_completo = user_data.fullname;
+                usuarios.usu_nome_usual = user_data.fullname.split(' ')[0];
+                usuarios.usu_setor = user_data.department
                 usuarios.usu_perfil_id = 3;
 
-                await usuarios.Salvar();
+            } else {
+
+                usuarios.usu_usuario = usuario;
+                usuarios.usu_nome_completo = user_data.fullname;
+                usuarios.usu_nome_usual = user_data.fullname.split(' ')[0];
+                usuarios.usu_setor = user_data.sector;
 
             }
+
+            await usuarios.Salvar();
 
             /***************************************************************************************
             * Cria Token da autenticação

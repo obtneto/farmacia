@@ -66,7 +66,7 @@ export default class DemandasEspecificas extends BaseModel implements iBaseModel
         return rows;
     }
 
-    async BuscarPorPaciente(pac_id: number) {
+    async BuscarPorPaciente(pac_id: number): Promise<RowDataPacket | Boolean> {
 
         const query = `SELECT d.*, p.nom_paciente as nome_paciente, p.dt_nascimento as data_nascimento,dg.diag_descr as diagnostico
                        FROM tb_demandas_especificas d 
@@ -77,26 +77,14 @@ export default class DemandasEspecificas extends BaseModel implements iBaseModel
         const [rows] = await this.connection.query(query, { pac_id }) as RowDataPacket[];
 
         if (rows[0] && rows.length > 0) {
-
             this.populateFromRow(rows[0]);
-
             this._found = true;
-
         } else {
-
             this._found = false;
-
-            this.populateFromInitial({
-                dem_id: 0,
-                dem_pac_id: null,
-                dem_medico_assis: null,
-                dem_medico_crm: null,
-                dem_responsavel: null,
-                dem_diag_id: null,
-            });
+            this.populateFromInitial(this._initialFields);
         }
 
-        return this._fields as RowDataPacket
+        return this._found ? this._fields as RowDataPacket : this._found
 
     }
 

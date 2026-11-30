@@ -85,7 +85,7 @@ export default class Inventarios extends BaseModel implements iBaseModel, iInven
 
     }
 
-    public async BuscarPorNum(inv_num: string): Promise<iInventariosFields> {
+    public async BuscarPorNum(inv_num: string): Promise<RowDataPacket> {
 
         const query: string = `
             SELECT 
@@ -97,7 +97,7 @@ export default class Inventarios extends BaseModel implements iBaseModel, iInven
             WHERE 
                 i.inv_num = :inv_num`;
 
-        const [rows] = await this.ExecuteQuery(query, { inv_num }) as [iInventariosFields[]];
+        const [rows] = await this.ExecuteQuery(query, { inv_num }) as [RowDataPacket[]];
 
         if (rows && rows.length > 0) {
             this.populateFromRow(rows[0]);
@@ -107,7 +107,7 @@ export default class Inventarios extends BaseModel implements iBaseModel, iInven
             this._found = false;
         }
 
-        return this._fields;
+        return rows[0] as RowDataPacket;
     }
 
     public async CheckInventarioExist(deposito: number, ano: number, mes: number, med_tipo_codigo: string): Promise<Boolean> {

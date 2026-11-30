@@ -18,6 +18,7 @@ export interface UsuarioRecord {
   usu_usuario: string
   usu_nome_completo: string
   usu_nome_usual: string
+  usu_setor: string
   usu_perfil_id: number
   per_descricao: string
 }
@@ -27,6 +28,7 @@ interface RawUsuarioRecord {
   usu_usuario?: string | null
   usu_nome_completo?: string | null
   usu_nome_usual?: string | null
+  usu_setor?: string | null
   usu_perfil_id?: number | null
   per_descricao?: string | null
 }
@@ -55,6 +57,7 @@ const DEFAULT_FORM_VALUES: UsuarioRecord = {
   usu_usuario: '',
   usu_nome_completo: '',
   usu_nome_usual: '',
+  usu_setor: '',
   usu_perfil_id: 0,
   per_descricao: '',
 }
@@ -77,6 +80,7 @@ function normalizeUsuarioRecord(record: RawUsuarioRecord): UsuarioRecord {
     usu_usuario: String(record.usu_usuario ?? ''),
     usu_nome_completo: String(record.usu_nome_completo ?? ''),
     usu_nome_usual: String(record.usu_nome_usual ?? ''),
+    usu_setor: String(record.usu_setor ?? ''),
     usu_perfil_id: Number(record.usu_perfil_id ?? 0),
     per_descricao: String(record.per_descricao ?? ''),
   }
@@ -242,9 +246,10 @@ export function UsuariosCrudPage({ apiBaseUrl = getApiBaseUrl(), authToken }: Us
 
   const columns: TableColumn<UsuarioRecord>[] = [
     { align: 'center', header: 'ID', key: 'usu_id', size: 'xs' },
-    { header: 'Usuario', key: 'usu_usuario', size: 'sm' },
-    { header: 'Nome completo', key: 'usu_nome_completo', size: 'fluid' },
-    { header: 'Perfil', key: 'per_descricao', size: 'sm' },
+    { header: 'Usuario', key: 'usu_usuario', size: 'sm', width: '6rem' },
+    { flexGrow: 1, header: 'Nome completo', key: 'usu_nome_completo', size: 'md', width: '15rem' },
+    { header: 'Setor', key: 'usu_setor', size: 'sm', width: '22rem' },
+    { header: 'Perfil', key: 'per_descricao', size: 'lg', width: '13rem' },
     { align: 'center', header: 'Acoes', id: 'actions', key: 'usu_id', render: (rowData) => renderRowActions(rowData), size: 'actions' },
   ]
 
@@ -270,7 +275,7 @@ export function UsuariosCrudPage({ apiBaseUrl = getApiBaseUrl(), authToken }: Us
             {isCompactLayout ? <div className="boname-page__card-list">
               {pagination.paginatedData.map((rowData) => <Panel bordered key={rowData.usu_id} className="boname-page__record-card">
                 <div className="boname-page__record-card-top"><div><strong>{rowData.usu_usuario}</strong><small>{rowData.usu_nome_usual || rowData.usu_nome_completo}</small></div></div>
-                <dl className="boname-page__record-meta"><div><dt>ID</dt><dd>{rowData.usu_id}</dd></div><div><dt>Perfil</dt><dd>{rowData.per_descricao || rowData.usu_perfil_id}</dd></div></dl>
+                <dl className="boname-page__record-meta"><div><dt>ID</dt><dd>{rowData.usu_id}</dd></div><div><dt>Setor</dt><dd>{rowData.usu_setor || '—'}</dd></div><div><dt>Perfil</dt><dd>{rowData.per_descricao || rowData.usu_perfil_id}</dd></div></dl>
                 {renderRowActions(rowData, true)}
               </Panel>)}
             </div> : <div className="boname-page__table-wrap"><AppTable columns={columns} data={pagination.tableData} rowKey="usu_id" /></div>}

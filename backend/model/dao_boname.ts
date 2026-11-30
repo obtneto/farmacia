@@ -112,17 +112,11 @@ export default class Boname extends BaseModel implements iBonameFields, iBaseMod
         const [rows] = await this.ExecuteQuery(query, { codigo }) as RowDataPacket[];
 
         if (rows.length > 0) {
-            this.populateFromRow(rows[0]);
+            this._found = true;
+            this.populateFromRow(rows[0]);            
         } else {
             this._found = false;
-            this.populateFromInitial({
-                bona_id: 0,
-                bona_codigo: null,
-                bona_descr: null,
-                bona_qt_ui: null,
-                bona_ativo: null,
-                bona_diag_id: null,
-            });
+            this.populateFromInitial(this._initialFields);
         }
     }
 

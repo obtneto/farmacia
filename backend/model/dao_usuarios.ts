@@ -6,6 +6,7 @@ export interface iUsuariosFields {
     usu_usuario: string | null,
     usu_nome_completo: string | null,
     usu_nome_usual: string | null,
+    usu_setor: string | null,
     usu_perfil_id: number | null
 }
 
@@ -24,6 +25,7 @@ export default class Usuarios extends BaseModel implements iUsuariosFields, iBas
             usu_usuario: null,
             usu_nome_completo: null,
             usu_nome_usual: null,
+            usu_setor: null,
             usu_perfil_id: null
         };
 
@@ -47,12 +49,15 @@ export default class Usuarios extends BaseModel implements iUsuariosFields, iBas
     set usu_nome_usual(nome_usual: string) { this._fields.usu_nome_usual = nome_usual }
     get usu_nome_usual(): string { return this._fields.usu_nome_usual }
 
+    set usu_setor(setor: string) { this._fields.usu_setor = setor }
+    get usu_setor(): string { return this._fields.usu_setor }
+
     set usu_perfil_id(perfil_id: number) { this._fields.usu_perfil_id = perfil_id }
     get usu_perfil_id(): number { return this._fields.usu_perfil_id }
 
     public async Listar_Todos(pesq: string): Promise<RowDataPacket[]> {
 
-        let query: string = `SELECT usu_id,usu_usuario,usu_nome_completo, usu_nome_usual, per_descricao
+        let query: string = `SELECT usu_id,usu_usuario,usu_nome_completo, usu_nome_usual, per_descricao,usu_setor
                              FROM tb_usuarios 
                              LEFT JOIN tb_perfis ON per_id = usu_perfil_id`;
 
