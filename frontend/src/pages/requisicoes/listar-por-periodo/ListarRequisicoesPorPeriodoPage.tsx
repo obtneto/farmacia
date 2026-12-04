@@ -312,7 +312,7 @@ export function ListarRequisicoesPorPeriodoPage({
     queryKey: ['listar-requisicoes-periodo-depositos', apiBaseUrl, resolvedAuthToken],
     queryFn: () => requestRequisicoes<DepositoOptionRecord[]>(
       apiBaseUrl,
-      '/parametros/depositos/listar/*',
+      '/parametros/depositos/listar-ativos-inventario/:pesq',
       { method: 'GET' },
       resolvedAuthToken,
     ),

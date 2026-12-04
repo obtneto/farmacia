@@ -384,7 +384,7 @@ export default class Controller_Inventarios {
                     subject: `Inventario ${inv_num}`,
                 },
                 pageSize: 'A4',
-                pageMargins: [24, 132, 24, 28],
+                pageMargins: [24, 168, 24, 28],
                 header: (currentPage: number, pageCount: number) => ({
                     margin: [24, 18, 24, 0],
                     stack: [
@@ -406,25 +406,25 @@ export default class Controller_Inventarios {
                                     [
                                         {
                                             stack: [
-                                                { text: 'Data do Inventario', style: 'headerFlowLabel' },
-                                                { text: inventarioDataFormatada, style: 'headerFlowValue', margin: [0, 4, 0, 0] },
-                                            ],
-                                        },
-                                        {
-                                            stack: [
-                                                { text: 'Numero do Inventario', style: 'headerFlowLabel' },
+                                                { text: 'Número do Inventário', style: 'headerFlowLabel' },
                                                 { text: inventarioNumeroFormatado, style: 'headerFlowValue', margin: [0, 4, 0, 0] },
                                             ],
                                         },
                                         {
                                             stack: [
-                                                { text: 'Deposito', style: 'headerFlowLabel' },
+                                                { text: 'Data do Inventário', style: 'headerFlowLabel' },
+                                                { text: inventarioDataFormatada, style: 'headerFlowValue', margin: [0, 4, 0, 0] },
+                                            ],
+                                        },
+                                        {
+                                            stack: [
+                                                { text: 'Nome do Depósito', style: 'headerFlowLabel' },
                                                 { text: Controller_Inventarios.formatText(inventario.dep_descr), style: 'headerFlowValue', margin: [0, 4, 0, 0] },
                                             ],
                                         },
                                         {
                                             stack: [
-                                                { text: 'Tipo Medicamento', style: 'headerFlowLabel' },
+                                                { text: 'Tipo de Medicamento', style: 'headerFlowLabel' },
                                                 { text: tipoMedicamento, style: 'headerFlowValue', margin: [0, 4, 0, 0] },
                                             ],
                                         },

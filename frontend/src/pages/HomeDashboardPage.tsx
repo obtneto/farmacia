@@ -19,13 +19,16 @@ import {
   RiBarChartGroupedLine,
   RiCapsuleLine,
   RiFileList3Line,
+  RiPrinterLine,
   RiRefreshLine,
   RiSearchLine,
 } from 'react-icons/ri'
 import type { SectionKey } from '../config/navigation'
 import { DataState, PageSection, SummaryCard } from '../components/ui'
 import { Table, type TableColumn } from '../components/Table'
-import { apiRequest } from '../lib/api'
+import { apiFetch, apiRequest } from '../lib/api'
+import { getApiBaseUrl } from '../lib/api-base-url'
+import { getErrorMessage, useMessage } from '../hooks/useMessage'
 
 type DashboardValue = boolean | null | number | string | undefined
 type DashboardRecord = Record<string, DashboardValue>
@@ -35,7 +38,9 @@ interface DashboardResponse {
   atendimentos_hemoderivados?: DashboardRecord[]
   atendimentos_hemofilicos?: DashboardRecord[]
   dispensa_fatores_frascos?: DashboardRecord[]
+  dispensa_frascos_total?: DashboardRecord[]
   relatorio_boname?: DashboardRecord[]
+  total_tipo_fator?: DashboardRecord[]
 }
 
 interface DashboardDataset {
@@ -277,6 +282,41 @@ function fetchDashboard(ano: number, mes: number) {
   return apiRequest<DashboardResponse>(`/dashboard/listar/${ano}-${mes}`)
 }
 
+async function imprimirRelatorioMovimentacaoBoname(
+  ano: number,
+  mes: number,
+  search: string,
+  filter: BonameFilter,
+): Promise<Blob> {
+  const params = new URLSearchParams({
+    filtro: filter,
+    pesq: search.trim() || '*',
+  })
+  const response = await apiFetch(`${getApiBaseUrl()}/dashboard/imprimir-movimentacao-boname/${ano}-${mes}?${params.toString()}`)
+
+  if (!response.ok) {
+    let errorMessage = `Falha ao gerar o relatorio (${response.status}).`
+
+    try {
+      const payload: unknown = await response.json()
+
+      if (typeof payload === 'object' && payload !== null) {
+        if ('msg' in payload && typeof payload.msg === 'string') {
+          errorMessage = payload.msg
+        } else if ('mensagem' in payload && typeof payload.mensagem === 'string') {
+          errorMessage = payload.mensagem
+        }
+      }
+    } catch {
+      // Respostas PDF ou vazias nao possuem JSON de erro.
+    }
+
+    throw new Error(errorMessage)
+  }
+
+  return response.blob()
+}
+
 function isRecordArray(value: DashboardResponse[keyof DashboardResponse]): value is DashboardRecord[] {
   return Array.isArray(value)
 }
@@ -320,6 +360,10 @@ function toFiniteNumber(value: DashboardValue) {
 
   const parsed = Number(value.trim().replace(',', '.'))
   return Number.isFinite(parsed) ? parsed : undefined
+}
+
+function sumRecordValues(record: DashboardRecord | undefined, keys: string[]) {
+  return keys.reduce((total, key) => total + (toFiniteNumber(record?.[key]) ?? 0), 0)
 }
 
 function getRowKeys(rows: DashboardRecord[]) {
@@ -651,12 +695,16 @@ function DashboardChartPanel({ dataset, rows, subtitle }: { dataset: DashboardDa
 
 function DashboardDatasetSection({
   filter,
+  isPrinting,
+  onPrint,
   rows,
   search,
   setFilter,
   setSearch,
 }: {
   filter: BonameFilter
+  isPrinting: boolean
+  onPrint: () => void
   rows: DashboardRecord[]
   search: string
   setFilter: (filter: BonameFilter) => void
@@ -737,6 +785,15 @@ function DashboardDatasetSection({
               }
             }}
           />
+          <Button
+            appearance="primary"
+            loading={isPrinting}
+            size="sm"
+            startIcon={<RiPrinterLine aria-hidden="true" />}
+            onClick={onPrint}
+          >
+            Imprimir relatorio
+          </Button>
         </HStack>
       </div>
       <div className="dashboard-page__table-frame">
@@ -767,12 +824,64 @@ function DashboardDatasetSection({
   )
 }
 
+function DashboardFrascosTotalSection({ rows }: { rows: DashboardRecord[] }) {
+  const columns: TableColumn<DashboardRecord>[] = [
+    {
+      header: 'Codigo',
+      key: 'bona_codigo',
+      minWidth: 90,
+      width: 112,
+    },
+    {
+      header: 'Descricao',
+      key: 'bona_descr',
+      flexGrow: 1,
+      minWidth: 180,
+    },
+    {
+      align: 'right',
+      cellClassName: 'dashboard-page__saldo-cell',
+      headerClassName: 'dashboard-page__frascos-count-column',
+      header: 'Frascos dispensados',
+      key: 'frascos',
+      minWidth: 150,
+      render: (row) => formatNumber(toFiniteNumber(row.frascos) ?? 0),
+      width: 160,
+    },
+  ]
+
+  return (
+    <Panel bordered className="dashboard-page__dataset-card dashboard-page__dataset-card--frascos">
+      <div className="dashboard-page__dataset-card-header">
+        <strong>Frascos dispensados por item</strong>
+        <p>Total mensal de fatores dispensados, por código Boname.</p>
+      </div>
+      <div className="dashboard-page__table-frame">
+        {rows.length > 0 ? (
+          <Table<DashboardRecord>
+            columns={columns}
+            data={rows}
+            className="dashboard-page__frascos-table"
+            height={Math.min(720, rows.length * 38 + 42)}
+            rowKey={(row, rowIndex) => `${String(row.bona_codigo ?? 'frasco')}-${rowIndex}`}
+            wordWrap
+          />
+        ) : (
+          <DataState state="empty" title="Nenhum frasco dispensado" description="Não há dispensações de fatores no mês selecionado." />
+        )}
+      </div>
+    </Panel>
+  )
+}
+
 export function HomeDashboardPage({ onOpenSection }: HomeDashboardPageProps) {
   void onOpenSection
 
+  const message = useMessage()
   const [selectedDate, setSelectedDate] = useState(() => new Date())
   const [bonameSearch, setBonameSearch] = useState('')
   const [bonameFilter, setBonameFilter] = useState<BonameFilter>('all')
+  const [isPrintingBoname, setIsPrintingBoname] = useState(false)
   const ano = selectedDate.getFullYear()
   const mes = selectedDate.getMonth() + 1
 
@@ -787,6 +896,8 @@ export function HomeDashboardPage({ onOpenSection }: HomeDashboardPageProps) {
   const gaucherRows = getDatasetRows(response, 'atendimentos_gaucer')
   const fatoresRows = getDatasetRows(response, 'dispensa_fatores_frascos')
   const hemoderivadosRows = getDatasetRows(response, 'atendimentos_hemoderivados')
+  const totalFrascosRows = getDatasetRows(response, 'dispensa_frascos_total')
+  const totalTipoFator = getDatasetRows(response, 'total_tipo_fator')[0]
   const bonameRows = getDatasetRows(response, 'relatorio_boname')
   const filteredBonameRows = filterBonameRows(bonameRows, bonameSearch, bonameFilter)
   const datasetRows = DATASETS.map((dataset) => ({
@@ -802,6 +913,28 @@ export function HomeDashboardPage({ onOpenSection }: HomeDashboardPageProps) {
       : dashboardQuery.isSuccess
         ? 'Dados carregados'
         : 'Aguardando consulta'
+
+  async function handlePrintBoname() {
+    setIsPrintingBoname(true)
+
+    try {
+      const pdfBlob = await imprimirRelatorioMovimentacaoBoname(ano, mes, bonameSearch, bonameFilter)
+      const pdfUrl = window.URL.createObjectURL(pdfBlob)
+      const openedWindow = window.open(pdfUrl, '_blank', 'noopener,noreferrer')
+
+      if (!openedWindow) {
+        window.URL.revokeObjectURL(pdfUrl)
+        throw new Error('Nao foi possivel abrir o PDF. Verifique o bloqueador de pop-ups.')
+      }
+
+      window.setTimeout(() => window.URL.revokeObjectURL(pdfUrl), 60000)
+      await message.success('Impressao gerada', 'O relatorio de movimentacao Boname foi aberto em uma nova guia.')
+    } catch (error) {
+      await message.error('Erro ao imprimir relatorio', getErrorMessage(error))
+    } finally {
+      setIsPrintingBoname(false)
+    }
+  }
 
   return (
     <section className="dashboard-page">
@@ -879,6 +1012,35 @@ export function HomeDashboardPage({ onOpenSection }: HomeDashboardPageProps) {
             hint={`Entrada ${formatNumber(sumBoname(bonameRows, 'entrada'))} · Saida ${formatNumber(sumBoname(bonameRows, 'saida'))}.`}
             icon={<RiFileList3Line size={18} />}
           />
+          <div className="dashboard-page__factor-summary-row">
+            <SummaryCard
+              label="Recombinantes"
+              value={formatNumber(sumRecordValues(totalTipoFator, ['fator_recombinante']))}
+              hint="Total de atendimentos por fator recombinante."
+              icon={<RiCapsuleLine size={18} />}
+            />
+            <SummaryCard
+              accent="teal"
+              label="Plasmaticos"
+              value={formatNumber(sumRecordValues(totalTipoFator, ['fator_plasmatico']))}
+              hint="Total de atendimentos por fator plasmático."
+              icon={<RiCapsuleLine size={18} />}
+            />
+            <SummaryCard
+              accent="amber"
+              label="Fator IX"
+              value={formatNumber(sumRecordValues(totalTipoFator, ['fator_ix']))}
+              hint="Total de atendimentos por fator IX."
+              icon={<RiCapsuleLine size={18} />}
+            />
+            <SummaryCard
+              accent="slate"
+              label="Von Willbrand"
+              value={formatNumber(sumRecordValues(totalTipoFator, ['von_willebrand']))}
+              hint="Total de atendimentos por fator Von Willbrand."
+              icon={<RiCapsuleLine size={18} />}
+            />
+          </div>
         </div>
         <div className="dashboard-page__status-line" aria-label="Resumo operacional do dashboard">
           <span>{loadedDatasets}/{DATASETS.length} blocos com dados</span>
@@ -911,11 +1073,14 @@ export function HomeDashboardPage({ onOpenSection }: HomeDashboardPageProps) {
           </div>
           <DashboardDatasetSection
             filter={bonameFilter}
+            isPrinting={isPrintingBoname}
+            onPrint={() => void handlePrintBoname()}
             rows={filteredBonameRows}
             search={bonameSearch}
             setFilter={setBonameFilter}
             setSearch={setBonameSearch}
           />
+          <DashboardFrascosTotalSection rows={totalFrascosRows} />
         </>
       ) : null}
     </section>

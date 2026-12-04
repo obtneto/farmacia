@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import CheckIcon from '@rsuite/icons/Check'
 import LockIcon from '@rsuite/icons/Lock'
@@ -517,8 +517,6 @@ export function ListarInventariosPage({
   const [submittedMedicamentoSearchText, setSubmittedMedicamentoSearchText] = useState('*')
   const [novoItemFormValues, setNovoItemFormValues] = useState<NovoItemFormValues>(getEmptyNovoItemFormValues)
   const [novoItemFormErrors, setNovoItemFormErrors] = useState<NovoItemFormErrors>({})
-  const modalTableRef = useRef<HTMLDivElement | null>(null)
-  const [digitacaoTableWidth, setDigitacaoTableWidth] = useState(0)
 
   const depositosQuery = useQuery({
     queryKey: ['listar-inventarios-depositos', apiBaseUrl, resolvedAuthToken],
@@ -714,29 +712,6 @@ export function ListarInventariosPage({
   const medicamentosAtivos = medicamentosAtivosQuery.data ?? []
   const hasMedicamentosAtivos = medicamentosAtivos.length > 0
 
-  useLayoutEffect(() => {
-    if (!selectedInventario || !hasDetalheItens || !modalTableRef.current) {
-      return
-    }
-
-    const tableWrap = modalTableRef.current
-    const updateDigitacaoTableWidth = () => {
-      const nextWidth = tableWrap.clientWidth
-
-      if (nextWidth > 0) {
-        setDigitacaoTableWidth((current) => current === nextWidth ? current : nextWidth)
-      }
-    }
-
-    updateDigitacaoTableWidth()
-
-    const resizeObserver = new ResizeObserver(updateDigitacaoTableWidth)
-    resizeObserver.observe(tableWrap)
-
-    return () => {
-      resizeObserver.disconnect()
-    }
-  }, [hasDetalheItens, selectedInventario])
   const handleSubmitFilters = async () => {
     const nextErrors = validateFilters(filterValues)
     setFilterErrors(nextErrors)
@@ -1339,16 +1314,14 @@ export function ListarInventariosPage({
                 description="O inventario selecionado nao possui itens para digitacao."
               />
             ) : (
-              <div ref={modalTableRef} className="boname-page__table-wrap listar-inventarios-page__modal-table">
+              <div className="boname-page__table-wrap listar-inventarios-page__modal-table">
                 <Table
                   autoHeight={false}
                   bordered
                   data={detalheItens}
-                  height={360}
                   headerHeight={52}
-                  key={`${selectedInventario?.inv_num ?? 'inventario'}-${digitacaoModalVersion}-${digitacaoTableWidth}`}
+                  key={`${selectedInventario?.inv_num ?? 'inventario'}-${digitacaoModalVersion}`}
                   rowHeight={58}
-                  width={digitacaoTableWidth || undefined}
                 >
                   <Column width={76} align="center" verticalAlign="middle">
                     <HeaderCell>ID</HeaderCell>

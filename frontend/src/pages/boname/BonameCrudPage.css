@@ -915,6 +915,49 @@
   overflow-x: hidden;
 }
 
+.entradas-page__history-record-modal--table .rs-modal-body,
+.entradas-page__history-record-modal--table .app-modal__body-content,
+.entradas-page__history-record-modal--table .boname-page__modal-shell,
+.entradas-page__history-record-modal--table .medicamentos-page__form-section {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.entradas-page__history-record-modal--table .rs-modal-body,
+.entradas-page__history-record-modal--table .app-modal__body-content,
+.entradas-page__history-record-modal--table .boname-page__modal-shell {
+  height: 100%;
+}
+
+.entradas-page__history-record-modal--table .rs-modal-body {
+  padding-bottom: 0.5rem;
+}
+
+.entradas-page__history-record-modal--table .boname-page__modal-shell {
+  padding-bottom: 0;
+}
+
+.entradas-page__history-record-modal--table-auto-height .medicamentos-page__form-section {
+  align-content: start;
+  grid-template-rows: auto auto;
+}
+
+.entradas-page__history-record-modal--table-auto-height .boname-page__table-wrap,
+.entradas-page__history-record-modal--table-auto-height .app-table__container,
+.entradas-page__history-record-modal--table-auto-height .app-table {
+  flex: 0 0 auto;
+  height: auto;
+}
+
+.entradas-page__history-record-modal--table .medicamentos-page__form-section {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.entradas-page__history-record-modal--table .boname-page__table-wrap {
+  min-height: 0;
+  overflow: hidden;
+}
+
 .entradas-page__item-record-modal.rs-modal {
   --record-modal-height: min(42rem, calc(100dvh - var(--main-layout-header-height) - 1rem));
 }
@@ -938,6 +981,12 @@
 
 .boname-page__record-modal .boname-page__modal-shell {
   padding-bottom: 0.85rem;
+}
+
+.entradas-page__history-record-modal--table .rs-modal-body,
+.entradas-page__history-record-modal--table .app-modal__body-content,
+.entradas-page__history-record-modal--table .boname-page__modal-shell {
+  height: 100%;
 }
 
 .boname-page__record-modal .rs-modal-header-close {

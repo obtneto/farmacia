@@ -285,7 +285,7 @@ async function listarLocais(pesquisa: string, authToken?: string | null): Promis
 }
 
 async function listarDepositos(authToken?: string | null): Promise<DepositoRecord[]> {
-  return requestRequisicao<DepositoRecord[]>('/parametros/depositos/listar-ativos/*', { method: 'GET' }, authToken)
+  return requestRequisicao<DepositoRecord[]>('/parametros/depositos/listar-ativos-inventario/:pesq', { method: 'GET' }, authToken)
 }
 
 async function listarTiposMedicamentos(authToken?: string | null): Promise<TipoMedicamentoRecord[]> {

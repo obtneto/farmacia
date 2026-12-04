@@ -41,6 +41,12 @@ export interface MedicamentoRecord {
   med_alert: number
   med_diag_id: number | null
   med_ativo: 0 | 1
+  recombinante: 'S' | 'N'
+}
+
+interface MedicamentoApiRecord extends Omit<MedicamentoRecord, 'recombinante'> {
+  recombinante?: string | null
+  med_recombinante?: string | null
 }
 
 interface TipoMedicamentoRecord {
@@ -98,6 +104,7 @@ const DEFAULT_FORM_VALUES: MedicamentoRecord = {
   med_alert: 0,
   med_diag_id: null,
   med_ativo: 1,
+  recombinante: 'N',
 }
 
 const PAGE_SIZE = 13
@@ -194,7 +201,11 @@ function normalizeNullableId(value: number | string | null | undefined): number 
   return Number.isFinite(normalizedValue) && normalizedValue > 0 ? normalizedValue : null
 }
 
-function normalizeMedicamentoRecord(value: MedicamentoRecord): MedicamentoRecord {
+function normalizeRecombinante(value: string | null | undefined): 'S' | 'N' {
+  return String(value ?? '').trim().toLocaleUpperCase('pt-BR') === 'S' ? 'S' : 'N'
+}
+
+function normalizeMedicamentoRecord(value: MedicamentoApiRecord): MedicamentoRecord {
   return {
     ...value,
     med_descr: normalizeString(value.med_descr),
@@ -204,6 +215,7 @@ function normalizeMedicamentoRecord(value: MedicamentoRecord): MedicamentoRecord
     med_tipo_med: normalizeString(value.med_tipo_med),
     med_bona_codigo: normalizeNullableCode(value.med_bona_codigo),
     med_diag_id: normalizeNullableId(value.med_diag_id),
+    recombinante: normalizeRecombinante(value.recombinante ?? value.med_recombinante),
   }
 }
 
@@ -267,12 +279,14 @@ async function listarMedicamentos(
   searchTerm: string,
   authToken?: string | null,
 ): Promise<MedicamentoRecord[]> {
-  return requestMedicamentos<MedicamentoRecord[]>(
+  const data = await requestMedicamentos<MedicamentoApiRecord[]>(
     baseUrl,
     `/parametros/medicamentos/listar/${encodeURIComponent(searchTerm)}`,
     { method: 'GET' },
     authToken,
   )
+
+  return data.map(normalizeMedicamentoRecord)
 }
 
 async function buscarMedicamento(
@@ -280,7 +294,7 @@ async function buscarMedicamento(
   medId: number,
   authToken?: string | null,
 ): Promise<MedicamentoRecord> {
-  const data = await requestMedicamentos<MedicamentoRecord>(
+  const data = await requestMedicamentos<MedicamentoApiRecord>(
     baseUrl,
     `/parametros/medicamentos/buscar/${medId}`,
     { method: 'GET' },
@@ -501,6 +515,7 @@ export function MedicamentosCrudPage({
       med_tipo_codigo: normalizeString(effectiveFormValues.med_tipo_codigo).trim().toLocaleUpperCase('pt-BR'),
       med_bona_codigo: normalizeNullableCode(effectiveFormValues.med_bona_codigo),
       med_diag_id: normalizeNullableId(effectiveFormValues.med_diag_id),
+      recombinante: effectiveRecombinante,
     })
   }
 
@@ -531,6 +546,15 @@ export function MedicamentosCrudPage({
     label: diagnostico.diag_descr,
     value: diagnostico.diag_id,
   }))
+
+  const recombinanteOptions: Array<SelectOption<'S' | 'N'>> = [
+    { label: 'S - Sim', value: 'S' },
+    { label: 'N - Não', value: 'N' },
+  ]
+
+  const isTipoFatores = formValues.med_tipo_codigo.trim().toLocaleUpperCase('pt-BR') === 'FT'
+  const effectiveRecombinante = isTipoFatores ? formValues.recombinante : 'N'
+  const recombinanteSelectDisabled = isReadOnly || !isTipoFatores
 
   const diagnosticoSelectDisabled =
     isReadOnly || !tipoSelecionadoExigeVinculo || tipoMedicamentoSelecionadoQuery.isPending
@@ -947,6 +971,7 @@ export function MedicamentosCrudPage({
                           med_diag_id: null,
                           med_bona_codigo: null,
                           med_ui_cx: 0,
+                          recombinante: 'N',
                         }))
                         setFormErrors((current) => ({
                           ...current,
@@ -962,7 +987,7 @@ export function MedicamentosCrudPage({
                     {tipoMedicamentoSelecionadoQuery.isError ? <span role="alert">Falha ao validar o vinculo do tipo de medicamento.</span> : null}
                   </div>
 
-                  <div className="boname-page__field boname-page__field--full">
+                  <div className="boname-page__field">
                     <label id="medicamento-diagnostico-label">Diagnostico</label>
                     <SelectPicker
                       aria-label="Diagnostico"
@@ -984,6 +1009,26 @@ export function MedicamentosCrudPage({
                     />
                     {formErrors.med_diag_id ? <span role="alert">{formErrors.med_diag_id}</span> : null}
                     {diagnosticosQuery.isError ? <span role="alert">Falha ao carregar os diagnosticos.</span> : null}
+                  </div>
+
+                  <div className="boname-page__field">
+                    <label id="medicamento-recombinante-label">Recombinante</label>
+                    <SelectPicker
+                      aria-label="Recombinante"
+                      aria-labelledby="medicamento-recombinante-label"
+                      block
+                      cleanable={false}
+                      data={recombinanteOptions}
+                      name="recombinante"
+                      placeholder="Selecione"
+                      searchable={false}
+                      className="boname-page__control"
+                      value={effectiveRecombinante}
+                      disabled={recombinanteSelectDisabled}
+                      onChange={(value) => {
+                        setFormValues((current) => ({ ...current, recombinante: normalizeRecombinante(value) }))
+                      }}
+                    />
                   </div>
                 </div>
               </section>

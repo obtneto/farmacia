@@ -233,7 +233,7 @@ function renderCellValue(value: unknown): ReactNode {
 }
 
 export function Table<T extends TableRow>({
-  autoHeight: _autoHeight,
+  autoHeight = false,
   bordered: _bordered,
   children,
   className = '',
@@ -252,7 +252,6 @@ export function Table<T extends TableRow>({
   wordWrap = false,
   ...tableProps
 }: TableProps<T>) {
-  void _autoHeight
   void _bordered
   void _fillHeight
   void _headerHeight
@@ -264,11 +263,14 @@ export function Table<T extends TableRow>({
   const tableClassName = [
     'app-table',
     usesColumnChildren ? 'rs-table' : '',
+    autoHeight ? 'app-table--auto-height' : '',
     wordWrap ? 'app-table--word-wrap' : '',
     className,
   ].filter(Boolean).join(' ')
   const resolvedColumns = columns ?? buildColumns<T>(children)
-  const tableStyle: CSSProperties | undefined = height || width ? { ...style, height, width } : style
+  const tableStyle: CSSProperties | undefined = !autoHeight && (height || width)
+    ? { ...style, height, width }
+    : style
 
   return (
     <div className="app-table__container">

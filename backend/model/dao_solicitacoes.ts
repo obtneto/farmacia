@@ -91,7 +91,7 @@ export default class Solicitacoes extends BaseModel implements iBaseModel, iSoli
                             FROM tb_solicitacoes s
                             LEFT JOIN tb_depositos do ON s.sol_dep_ori_id = do.dep_id
                             LEFT JOIN tb_depositos dd ON s.sol_dep_des_id = dd.dep_id
-                            WHERE s.sol_status = 1 AND s.sol_date >= :data_ini AND s.sol_date <= :data_fim`;
+                            WHERE s.sol_status = 1 AND (s.sol_date >= :data_ini AND s.sol_date <= :data_fim)`;
 
     const [rows] = await this.ExecuteQuery(query, { data_ini, data_fim }) as [RowDataPacket[]];
 
@@ -102,7 +102,7 @@ export default class Solicitacoes extends BaseModel implements iBaseModel, iSoli
   public async CheckSolicitacoesAbertas(dep_id: number): Promise<Boolean> {
 
     const query: string = `SELECT sol_dep_ori_id, sol_dep_des_id FROM tb_solicitacoes 
-                           WHERE sol_dep_ori_id = :dep_id OR sol_dep_des_id = :dep_id`;
+                           WHERE (sol_dep_ori_id = :dep_id OR sol_dep_des_id = :dep_id) AND sol_status = 0`;
 
     const [rows] = await this.ExecuteQuery(query, { dep_id }) as RowDataPacket[];
 

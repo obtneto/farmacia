@@ -425,7 +425,7 @@ async function listarDepositosOptions(
 ): Promise<DepositoOptionRecord[]> {
   return requestEntradas<DepositoOptionRecord[]>(
     baseUrl,
-    '/parametros/depositos/listar/*',
+    '/parametros/depositos/listar-ativos-inventario/:pesq',
     { method: 'GET' },
     authToken,
   )
@@ -530,7 +530,9 @@ export function EntradasCrudPage({
   const hasData = records.length > 0
   const draftQuantityTotal = draftItems.reduce((total, item) => total + item.ent_qtde, 0)
   const draftTableHeight = Math.min(Math.max(draftItems.length * 54 + 104, 220), 420)
-  const detailTableHeight = Math.min(Math.max((selectedEntry?.itens.length ?? 0) * 54 + 104, 220), 420)
+  const detailTableRowCount = selectedEntry?.itens.length ?? 0
+  const detailTableHeight = Math.min(Math.max(detailTableRowCount * 54 + 52, 220), 560)
+  const detailTableAutoHeight = detailTableRowCount <= 8
   const tableLabelStart = hasData ? pageStart + 1 : 0
   const tableLabelEnd = hasData ? pageStart + paginatedRecords.length : 0
   const selectedMedicamentoLabel = medicamentoOptions.find((item) => item.value === itemValues.ent_med_id)?.label ?? ''
@@ -871,7 +873,7 @@ export function EntradasCrudPage({
                       </div>
                     ) : (
                       <div className="boname-page__table-wrap">
-                        <Table data={selectedEntry.itens} height={detailTableHeight} fillHeight bordered rowHeight={54} headerHeight={52} autoHeight={false}>
+                        <Table data={selectedEntry.itens} height={detailTableHeight} fillHeight bordered rowHeight={54} headerHeight={52} autoHeight={detailTableAutoHeight}>
                           <Column flexGrow={1} minWidth={220}>
                             <HeaderCell>Medicamento</HeaderCell>
                             <Cell>{(rowData: EntradaDetalheItem) => rowData.med_descr || `Medicamento ${rowData.ent_med_id}`}</Cell>
@@ -1460,7 +1462,7 @@ export function EntradasCrudPage({
           backdrop="static"
           intent="view"
           intentVisible={false}
-          className="boname-page__record-modal entradas-page__record-modal entradas-page__history-record-modal"
+          className={`boname-page__record-modal entradas-page__record-modal entradas-page__history-record-modal${isCompactLayout ? '' : ' entradas-page__history-record-modal--table'}${!isCompactLayout && detailTableAutoHeight ? ' entradas-page__history-record-modal--table-auto-height' : ''}`}
           title={selectedEntry ? `Itens da entrada ${mask.documentNumber(selectedEntry.ent_doc)}` : 'Itens da entrada'}
           subtitle={selectedEntry ? 'Visualizacao dos itens e dados principais da entrada selecionada.' : 'Consulta dos itens vinculados a entrada selecionada.'}
           loading={historyDetailsModalOpen && isFormLoading}
@@ -1513,7 +1515,7 @@ export function EntradasCrudPage({
                   </div>
                 ) : (
                   <div className="boname-page__table-wrap">
-                    <Table data={selectedEntry.itens} height={detailTableHeight} fillHeight bordered wordWrap rowHeight={54} headerHeight={52} autoHeight={false}>
+                    <Table data={selectedEntry.itens} height={detailTableHeight} fillHeight bordered wordWrap rowHeight={54} headerHeight={52} autoHeight={detailTableAutoHeight}>
                       <Column flexGrow={1} minWidth={220}>
                         <HeaderCell>Medicamento</HeaderCell>
                         <Cell>{(rowData: EntradaDetalheItem) => rowData.med_descr || `Medicamento ${rowData.ent_med_id}`}</Cell>

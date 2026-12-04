@@ -165,6 +165,7 @@ export default class Controller_Medicamentos {
             const med_max = Number(req.body.med_max || 0);
             const med_min = Number(req.body.med_min || 0);
             const med_ui_cx = Number(req.body.med_ui_cx || 0);
+            const med_recombinante = String(req.body.recombinante || 'N');
             const med_bona_codigo = typeof req.body.med_bona_codigo === 'string'
                 ? req.body.med_bona_codigo.trim().toLocaleUpperCase()
                 : null;
@@ -233,6 +234,7 @@ export default class Controller_Medicamentos {
             medicamentos.med_alert = med_alert;
             medicamentos.med_diag_id = med_diag_id;
             medicamentos.med_ativo = med_ativo;
+            medicamentos.med_recombinante = med_recombinante;
 
             void await medicamentos.Salvar();
 

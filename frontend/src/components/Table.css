@@ -19,6 +19,10 @@
   font-size: 0.8rem;
 }
 
+.app-table--auto-height {
+  height: auto;
+}
+
 .app-table thead,
 .app-table tbody {
   display: block;
@@ -35,6 +39,11 @@
   max-width: 100%;
   overflow-x: hidden;
   overflow-y: auto;
+}
+
+.app-table--auto-height tbody {
+  flex: 0 0 auto;
+  overflow-y: visible;
 }
 
 .app-table tr {

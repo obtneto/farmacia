@@ -94,7 +94,7 @@ export default class DemandasEspecificas extends BaseModel implements iBaseModel
                        FROM tb_itens_demandas_especificas
                        LEFT JOIN tb_demandas_especificas ON dem_id = ite_dem_id
                        LEFT JOIN tb_medicamentos ON med_id = ite_dem_med_id
-                       WHERE dem_pac_id = :dem_pac_id`;
+                       WHERE dem_pac_id = :dem_pac_id AND ite_dem_med_qtde > 0`;
 
         const [rows] = await this.connection.query<RowDataPacket[]>(query, { dem_pac_id });
 

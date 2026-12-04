@@ -302,7 +302,6 @@ export function ControleDoseDomiciliarPage({
   const pageStart = (currentPage - 1) * pageSize
   const paginatedRecords = records.slice(pageStart, pageStart + pageSize)
   const hasRecords = records.length > 0
-  const detailTableHeight = isCompactLayout ? 420 : 460
   const tableLabelStart = hasRecords ? pageStart + 1 : 0
   const tableLabelEnd = hasRecords ? pageStart + paginatedRecords.length : 0
   const selectedItems = itens.filter((item) => selectedItemIds.includes(getItemId(item)))
@@ -803,11 +802,10 @@ export function ControleDoseDomiciliarPage({
             <div className="boname-page__table-wrap controle-dose-domiciliar-page__edit-table-wrap">
               <Table
                 data={itens}
-                height={detailTableHeight}
                 bordered
                 rowHeight={58}
                 headerHeight={52}
-                autoHeight={false}
+                autoHeight
               >
                 {modalMode === 'edit' ? (
                   <Column flexGrow={1} minWidth={72} align="center">

@@ -889,6 +889,13 @@
   line-height: 1.4;
 }
 
+.dashboard-page__factor-summary-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
 .dashboard-page__status-line {
   display: flex;
   flex-wrap: wrap;
@@ -1131,6 +1138,25 @@
   border-radius: 8px 8px 0 0;
 }
 
+.dashboard-page__frascos-table th,
+.dashboard-page__frascos-table td {
+  min-height: 2.35rem;
+  padding-block: 0.35rem;
+}
+
+.dashboard-page__frascos-count-column,
+.dashboard-page__frascos-table td:last-child {
+  white-space: nowrap;
+}
+
+.dashboard-page__dataset-card--frascos .dashboard-page__table-frame {
+  overflow: visible;
+}
+
+.dashboard-page__dataset-card--frascos .app-table__container {
+  max-height: 42rem;
+}
+
 .dashboard-page__dataset-card--boname .dashboard-page__table-frame .app-table__container {
   max-height: 34rem;
 }
@@ -1258,6 +1284,10 @@
 
 @media (max-width: 768px) {
   .summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-page__factor-summary-row {
     grid-template-columns: 1fr;
   }
 

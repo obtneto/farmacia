@@ -237,7 +237,7 @@ async function listarDepositosOptions(
 ): Promise<DepositoOptionRecord[]> {
   return requestSolicitacao<DepositoOptionRecord[]>(
     baseUrl,
-    '/parametros/depositos/listar-ativos/*',
+    '/parametros/depositos/listar-ativos-inventario/:pesq',
     { method: 'GET' },
     authToken,
   )

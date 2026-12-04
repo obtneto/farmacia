@@ -189,7 +189,7 @@ async function listarMedicamentosOptions(authToken?: string | null): Promise<Med
 }
 
 async function listarDepositosOptions(authToken?: string | null): Promise<DepositoOptionRecord[]> {
-  return requestEntrada<DepositoOptionRecord[]>('/parametros/depositos/listar-ativos/*', { method: 'GET' }, authToken)
+  return requestEntrada<DepositoOptionRecord[]>('/parametros/depositos/listar-ativos-inventario/:pesq', { method: 'GET' }, authToken)
 }
 
 async function listarFornecedoresOptions(authToken?: string | null): Promise<FornecedorOptionRecord[]> {

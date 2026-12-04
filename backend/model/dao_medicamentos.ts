@@ -15,6 +15,7 @@ export interface iMedicamentosFields {
     med_alert: number | null,
     med_ativo: 0 | 1 | null,
     med_diag_id: number | null,
+    med_recombinante: string | null
 }
 
 export default class Medicamentos extends BaseModel implements iMedicamentosFields, iBaseModel {
@@ -39,6 +40,7 @@ export default class Medicamentos extends BaseModel implements iMedicamentosFiel
             med_alert: null,
             med_ativo: null,
             med_diag_id: null,
+            med_recombinante: null
         }
 
         super(connection, 'tb_medicamentos', initialFields, 'med_id');
@@ -82,6 +84,9 @@ export default class Medicamentos extends BaseModel implements iMedicamentosFiel
 
     set med_ativo(ativo: 0 | 1 | null) { this._fields.med_ativo = ativo; }
     get med_ativo(): 0 | 1 | null { return this._fields.med_ativo; }
+
+    set med_recombinante(recombinante: string) { this._fields.med_recombinante = recombinante }
+    get med_recombinante(): string { return this._fields.med_recombinante }
 
     async ListarTodos(pesq: string) {
 
