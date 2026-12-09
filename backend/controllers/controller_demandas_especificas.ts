@@ -203,7 +203,7 @@ export default class Controller_DemandasEspecificas {
 
             const demandasEspecificas = new DemandasEspecificas(db.connection);
 
-            await demandasEspecificas.BuscarPorId(dem_id);
+            await demandasEspecificas.BuscarPorPaciente(dem_pac_id);
 
             demandasEspecificas.dem_pac_id = dem_pac_id;
             demandasEspecificas.dem_medico_assis = dem_medico_assis.trim().toUpperCase();
@@ -493,10 +493,10 @@ export default class Controller_DemandasEspecificas {
                     throw error;
                 }
 
-                await itensDemandas.BuscarPorId(0);
+                await itensDemandas.BuscaItemDemanda(demandas.dem_id, itemMedId, itemLote);
 
                 itensDemandas.ite_dem_med_ativo = 1;
-                itensDemandas.ite_dem_med_qtde = itemQtde;
+                itensDemandas.ite_dem_med_qtde += itemQtde;
                 itensDemandas.ite_dem_id = demandas.dem_id;
                 itensDemandas.ite_dem_med_id = itemMedId;
                 itensDemandas.ite_dem_lote = itemLote;

@@ -468,7 +468,7 @@ export default class Controller_Requisicoes {
                     settings.demandas.some((demanda) => demanda.value === medicamentos.med_tipo_codigo)
                 ) {
 
-                    const item_demanda = await itens_demandas.BuscaItemDemanda(Number(demandas.dem_id), Number(item.med_id))
+                    const item_demanda = await itens_demandas.BuscaItemDemanda(Number(demandas.dem_id), Number(item.med_id), item.lote)
 
                     if (Number(item_demanda.qtde) < quantidadeItem) {
                         const error = new Error(`A quantidade solicitada ${item.qtde} é maior que a quantidade disponível ${item_demanda.qtde}`) as any;
@@ -771,7 +771,10 @@ export default class Controller_Requisicoes {
                 throw error;
             }
 
+            // check se a requisição é uma DDU
             const gerarDdu = settings.local_id === Number(requisicoes.req_local_id);
+
+            // check se a requisição é de dispensação ou devolução
             const requisicao_dispensacao = requisicoes.req_tip_id !== settings.tipo_req_id_devolucao;
 
             if (gerarDdu) {
@@ -792,6 +795,7 @@ export default class Controller_Requisicoes {
 
             await demandas.BuscarPorPaciente(Number(requisicoes.req_pac_id));
 
+            // procemento do itens da requisição
             for (const item of itens) {
 
                 const itemQtde = Number(item.ite_qtde);
@@ -831,7 +835,7 @@ export default class Controller_Requisicoes {
 
                 if (demandas.found) {
 
-                    await itens_demandas.BuscaItemDemanda(demandas.dem_id, itemMedId);
+                    await itens_demandas.BuscaItemDemanda(demandas.dem_id, itemMedId, itemLote);
 
                     if (itens_demandas.found) {
 
