@@ -396,7 +396,6 @@
   min-width: 0;
   min-height: 19.5rem;
   padding: 1.05rem 0.9rem 1.05rem;
-  border: 1px solid rgba(165, 243, 252, 0.38);
   border-radius: 1.15rem;
   background: var(--app-modal-form-background, #f8fcff);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88);
@@ -637,6 +636,7 @@
 
 .demandas-especificas-page__details-summary .summary-card {
   position: relative;
+  margin-inline: 0.9rem;
   min-height: 7.4rem;
   align-content: start;
   gap: 0.45rem;
@@ -703,8 +703,10 @@
 }
 
 .demandas-especificas-page__details-summary .summary-card strong {
+  min-width: 0;
   font-size: clamp(0.96rem, 0.7vw + 0.72rem, 1.45rem);
   line-height: 1.12;
+  overflow-wrap: anywhere;
   text-wrap: balance;
 }
 
@@ -1484,8 +1486,8 @@
 }
 
 .requisicao-paciente-page__patient-modal .rs-modal-body,
-.requisicao-paciente-page__medicamento-modal .rs-modal-body,
-.requisicao-setor-page__medicamento-modal .rs-modal-body {
+.app-modal.requisicao-paciente-page__medicamento-modal .rs-modal-body,
+.app-modal.requisicao-setor-page__medicamento-modal .rs-modal-body {
   height: 100%;
   overflow-y: hidden !important;
 }
@@ -1517,6 +1519,18 @@
   min-height: 0;
 }
 
+.requisicao-paciente-page__medicamento-modal .app-modal__body-content,
+.requisicao-setor-page__medicamento-modal .app-modal__body-content {
+  padding-inline: 0.9rem;
+  overflow: hidden !important;
+}
+
+.requisicao-paciente-page__medicamento-modal .boname-page__modal-shell,
+.requisicao-setor-page__medicamento-modal .boname-page__modal-shell {
+  flex: 1 1 0;
+  overflow: hidden !important;
+}
+
 .requisicao-paciente-page__modal-table-wrap,
 .requisicao-setor-page__modal-table-wrap {
   display: flex;
@@ -1526,6 +1540,18 @@
   min-height: 0;
   min-width: 0;
   overflow: hidden;
+}
+
+.requisicao-paciente-page__medicamento-modal .requisicao-paciente-page__modal-table-wrap,
+.requisicao-setor-page__medicamento-modal .requisicao-setor-page__modal-table-wrap {
+  flex-basis: 0;
+  height: auto;
+  overflow: hidden !important;
+}
+
+.requisicao-paciente-page__medicamento-modal .requisicao-paciente-page__modal-table-wrap > .app-table__container,
+.requisicao-setor-page__medicamento-modal .requisicao-setor-page__modal-table-wrap > .app-table__container {
+  overflow-y: hidden;
 }
 
 .requisicao-paciente-page__modal-table-wrap .rs-table,
@@ -1607,6 +1633,11 @@
 .entrada-demandas-page__item-record-modal .boname-page__modal-shell {
   align-content: start;
   height: auto;
+}
+
+.requisicao-paciente-page__medicamento-modal .boname-page__modal-shell,
+.requisicao-setor-page__medicamento-modal .boname-page__modal-shell {
+  margin-inline: 0;
 }
 
 .entrada-demandas-page__item-record-modal .boname-page__form-panel {
@@ -2144,7 +2175,7 @@
 
 .aprovacao-entradas-page__record-modal.rs-modal {
   --record-modal-width: min(72rem, 100%);
-  --record-modal-height: min(50rem, calc(100dvh - var(--main-layout-header-height) - 0.75rem));
+  --record-modal-height: min(56rem, calc(100dvh - var(--main-layout-header-height) - 0.75rem));
 }
 
 .aprovacao-requisicao-page__record-modal.rs-modal {
@@ -2214,6 +2245,8 @@
 .aprovacao-entradas-page__modal-shell {
   display: grid;
   gap: 1rem;
+  grid-template-rows: auto minmax(0, 1fr);
+  margin-inline: 0.9rem;
   min-width: 0;
   min-height: 0;
   height: 100%;

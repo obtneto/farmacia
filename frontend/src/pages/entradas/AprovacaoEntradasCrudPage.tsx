@@ -453,7 +453,8 @@ const aprovarEntradaMutation = useMutation({
   const paginatedModalItems = modalItems.slice(modalPageStart, modalPageStart + MODAL_PAGE_SIZE)
   const modalPageLabelStart = modalItemsCount > 0 ? modalPageStart + 1 : 0
   const modalPageLabelEnd = modalItemsCount > 0 ? modalPageStart + paginatedModalItems.length : 0
-  const modalTableHeight = isCompactLayout ? 360 : 430
+  const modalTableMaxHeight = isCompactLayout ? 420 : 500
+  const modalTableHeight = Math.min(modalTableMaxHeight, 52 + paginatedModalItems.length * 50)
   const handleSubmitFilters = async () => {
     const nextErrors = validateFilters(filterValues)
     setFilterErrors(nextErrors)
@@ -946,7 +947,6 @@ size="sm"
                   key={selectedEntrada?.id ?? 'sem-entrada'}
                   data={paginatedModalItems}
                   height={modalTableHeight}
-                  fillHeight
                   bordered
                   rowHeight={50}
                   headerHeight={52}

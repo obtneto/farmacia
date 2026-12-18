@@ -124,7 +124,7 @@ export default class ItensRequisicoes extends BaseModel implements iItensRequisi
                 LEFT JOIN tb_requisicoes r ON ir.ite_req_id = r.req_id
                 LEFT JOIN fsph_ambulatorio.tb_pacientes p ON r.req_pac_id = p.num_paciente
                 LEFT JOIN tb_setores s ON r.req_set_id = s.set_id
-                WHERE ir.ite_lote = :lote`
+                WHERE ir.ite_lote = :lote AND r.req_status = 1`
 
         const [rows] = await this.ExecuteQuery(query, { lote }) as [RowDataPacket[]]
 

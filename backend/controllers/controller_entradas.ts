@@ -230,7 +230,7 @@ export default class Controller_Entradas {
 
                 //recebe os dados do item
                 const itemMedId = Number(item.ent_med_id || 0);
-                const itemLote = String(item.ent_lote || '').trim().toUpperCase();
+                const itemLote = String(item.ent_lote).trim().toUpperCase();
                 const itemLoteValidade = Controller_Entradas.normalizeDateOnly(item.ent_lote_validade);
                 const itemQtde = Number(item.ent_qtde || 0);
 
@@ -522,6 +522,8 @@ export default class Controller_Entradas {
             const estoque = new Estoque(db.connection);
             const itensEntradas = new ItensEntradas(db.connection);
             const movimentacoes = new Movimentacoes(db.connection);
+            const demandas = new DemandasEspecificas(db.connection);
+            const itensDemandas = new ItensDemandasEspecificas(db.connection);
             const depositos = new Depositos(db.connection);
 
             // Verificar se a entrada existe e está pendente e salvar dados de aprovação
@@ -539,6 +541,10 @@ export default class Controller_Entradas {
                 throw error;
             }
 
+            if (entradas.ent_pac_id) {
+                await demandas.BuscarPorPaciente(entradas.ent_pac_id);
+            }
+
             // Atualizar estoque para cada item da entrada
             const itens = await itensEntradas.ListarItens(ent_id);
 
@@ -546,7 +552,7 @@ export default class Controller_Entradas {
 
                 const est_dep_id = entradas.ent_dep_id || 0;
                 const est_med_id = item.id_medicacao || 0;
-                const est_lote = item.lote.trim().toUpperCase() || '';
+                const est_lote = item.lote.trim().toUpperCase();
                 const est_validade = item.validade || null;
                 const est_qtde = item.quantidade || 0;
 
@@ -556,6 +562,25 @@ export default class Controller_Entradas {
                     const error = new Error(`Depósito ${est_dep_id} não encontrado.`);
                     error.statusCode = 404;
                     throw error;
+                }
+
+                // check se o item é de uma demanda especifica e atualiza
+                if (demandas.found) {
+
+                    await itensDemandas.BuscaItemDemanda(demandas.dem_id, item.id_medicacao, item.lote.trim().toUpperCase());
+
+                    if (itensDemandas.found) {
+
+                        itensDemandas.ite_dem_med_ativo = 1;
+                        itensDemandas.ite_dem_med_qtde += item.quantidade;
+                        itensDemandas.ite_dem_id = demandas.dem_id;
+                        itensDemandas.ite_dem_med_id = item.id_medicacao;
+                        itensDemandas.ite_dem_lote = item.lote.trim().toUpperCase();
+                        itensDemandas.ite_ent_id = entradas.ent_id;
+
+                        await itensDemandas.Salvar();
+                    }
+
                 }
 
                 // Buscar o item de estoque correspondente para atualizar ou criar

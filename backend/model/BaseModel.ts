@@ -14,7 +14,7 @@ export default class BaseModel implements iBaseModel {
     protected _fields: any;
     private _primaryKey: string;
     protected _initialFields: any;
-    protected _found: boolean;
+    protected _found: boolean = false;
 
     constructor(connection: Connection, tb_name: string, field_structure: any, primaryKey: string) {
 

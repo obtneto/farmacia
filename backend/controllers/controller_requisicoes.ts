@@ -196,6 +196,7 @@ export default class Controller_Requisicoes {
             }
 
             if (requisicoes.req_set_id) {
+
                 await setores.BuscarPorId(Number(requisicoes.req_set_id));
 
                 if (!setores.found) {
@@ -380,7 +381,19 @@ export default class Controller_Requisicoes {
                 throw error;
             }
 
-            const req_num = `REQ${geraNumeroReq.proximoId()}`;
+            /***********************************************************
+            * Gera numero de requisição unico no banco de dados
+            ************************************************************/
+            let req_num = `REQ${geraNumeroReq.proximoId()}`;
+
+            await requisicoes.BuscarPorNum(req_num);
+
+            while (requisicoes.found) {
+
+                await requisicoes.BuscarPorNum(req_num);
+
+                req_num = `REQ${geraNumeroReq.proximoId()}`;
+            }
 
             requisicoes.req_num = req_num;
             requisicoes.req_date = new Date(req_date);

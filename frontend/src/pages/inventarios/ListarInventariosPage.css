@@ -80,9 +80,18 @@
   min-height: 0;
 }
 
+.listar-inventarios-page__digitacao-modal .rs-modal-body {
+  padding-inline: 0;
+}
+
 .listar-inventarios-page__digitacao-modal .app-modal__body-content {
   display: flex;
   flex-direction: column;
+}
+
+.listar-inventarios-page__digitacao-modal .listar-inventarios-page__modal-content {
+  margin-inline: 0.9rem;
+  width: auto;
 }
 
 .listar-inventarios-page__modal-table {

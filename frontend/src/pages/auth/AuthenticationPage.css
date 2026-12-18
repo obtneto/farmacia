@@ -1,11 +1,43 @@
 .authentication-page {
+  position: relative;
+  isolation: isolate;
   display: grid;
   height: 100%;
-  overflow: auto;
+  min-height: 0;
+  overflow: hidden;
   padding: clamp(1rem, 4vw, 3rem);
 }
 
+.authentication-page::before,
+.authentication-page::after {
+  position: absolute;
+  z-index: 0;
+  width: clamp(20rem, 42vw, 40rem);
+  height: clamp(20rem, 42vw, 40rem);
+  content: '';
+  pointer-events: none;
+  opacity: 0.52;
+  mask-image: radial-gradient(ellipse at center, #000 0 48%, transparent 76%);
+  will-change: transform;
+}
+
+.authentication-page::before {
+  top: -7rem;
+  left: -10rem;
+  background: repeating-linear-gradient(148deg, transparent 0 2.25rem, rgba(37, 99, 235, 0.17) 2.35rem 2.42rem, transparent 2.5rem 4.45rem);
+  animation: authentication-background-drift 24s ease-in-out infinite alternate;
+}
+
+.authentication-page::after {
+  right: -10rem;
+  bottom: -7rem;
+  background: repeating-linear-gradient(32deg, transparent 0 2.4rem, rgba(15, 118, 110, 0.14) 2.5rem 2.57rem, transparent 2.65rem 4.7rem);
+  animation: authentication-background-drift-reverse 28s ease-in-out infinite alternate;
+}
+
 .authentication-page__panel {
+  position: relative;
+  z-index: 1;
   width: min(100%, 57rem);
   margin: auto;
   overflow: hidden;
@@ -112,6 +144,33 @@
 .authentication-page__form > .rs-btn {
   margin-top: 0.375rem;
   font-weight: 700;
+}
+
+@keyframes authentication-background-drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  to {
+    transform: translate3d(2rem, 1rem, 0) rotate(2deg) scale(1.03);
+  }
+}
+
+@keyframes authentication-background-drift-reverse {
+  from {
+    transform: translate3d(0, 0, 0) scale(1.08);
+  }
+
+  to {
+    transform: translate3d(-2rem, -1rem, 0) rotate(-2deg) scale(1.03);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .authentication-page::before,
+  .authentication-page::after {
+    animation: none;
+  }
 }
 
 @media (max-width: 44rem) {

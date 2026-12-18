@@ -66,7 +66,6 @@ export default class Controller_Pacientes {
 
                   resdata.data = result[0];
 
-
             } catch (error) {
                   applyControllerError(resdata, error, 'Controller_Pacientes.ListarPacientes');
             }
@@ -91,7 +90,9 @@ export default class Controller_Pacientes {
                   const peso = req.body?.peso ?? null;
                   const coagweb_codigo = req.body?.coagweb_codigo ?? null;
 
-                  const query: string = `UPDATE tb_pacientes SET peso = :peso, coagweb_codigo = :coagweb_codigo WHERE num_paciente = :num_paciente`
+                  const query: string = `UPDATE tb_pacientes 
+                                         SET peso = :peso, coagweb_codigo = :coagweb_codigo 
+                                         WHERE num_paciente = :num_paciente`;
 
                   const [result] = await db.connection.query<ResultSetHeader>(query, { coagweb_codigo, num_paciente, peso });
 

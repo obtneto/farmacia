@@ -1094,6 +1094,7 @@ export function RequisicaoPorPacientePage() {
         intentVisible={false}
         size="lg"
         className="boname-page__record-modal entrada-demandas-page__item-record-modal requisicao-paciente-page__medicamento-modal"
+        overflow={false}
         footer={(
           <>
             <Button appearance="subtle" startIcon={<CloseIcon />} onClick={handleCloseMedicamentoModal}>
@@ -1156,7 +1157,7 @@ export function RequisicaoPorPacientePage() {
             <DataState state="empty" title="Nenhum medicamento encontrado" description="Ajuste a pesquisa por descricao ou lote." />
           ) : (
             <div className="boname-page__table-wrap requisicao-paciente-page__modal-table-wrap">
-              <Table data={filteredEstoqueMedicamentos} height={420} fillHeight bordered rowHeight={58} headerHeight={52} autoHeight={false}>
+              <Table data={filteredEstoqueMedicamentos} bordered rowHeight={58} headerHeight={52}>
                 <Column width={56} align="center">
                   <HeaderCell>Sel.</HeaderCell>
                   <Cell>

@@ -12,8 +12,8 @@ export default class GeraNumero {
         console.log(`[Gerador] Inicializando IDs para o ano ${this.anoCorrente}...`);
         const numeros = [];
 
-        // Gera todos os números possíveis de 0 a 11332 (11333 possibilidades)
-        for (let i = 0; i <= 11332; i++) {
+        // Gera todos os números possíveis de 0 a 59999 (59999 possibilidades)
+        for (let i = 0; i <= 59999; i++) {
             numeros.push(i);
         }
 
@@ -35,9 +35,9 @@ export default class GeraNumero {
             this.inicializarAno();
         }
 
-        // Se a fila esvaziar, significa que você estourou o limite de 11333 requisições no ano
+        // Se a fila esvaziar, significa que você estourou o limite de 59999 requisições no ano
         if (this.filaDeNumeros.length === 0) {
-            throw new Error(`Limite de 11.333 IDs esgotado para o ano ${this.anoCorrente}!`);
+            throw new Error(`Limite de 59.999 IDs esgotado para o ano ${this.anoCorrente}!`);
         }
 
         // Remove o primeiro número da fila embaralhada

@@ -15,6 +15,7 @@ import './RastreamentoLotesPage.css'
 type LoteResumoRecord = {
   est_lote?: string | null
   est_saldo_disponivel?: number | string | null
+  entradas?: number | string | null
   ite_ent_qtde?: number | string | null
   med_descr?: string | null
   med_descr_coml?: string | null
@@ -103,6 +104,7 @@ function getQuantidadeEntrada(resumo: LoteResumoRecord | undefined): number {
     resumo?.qtd_entrada,
     resumo?.qtde_entrada,
     resumo?.quantidade_entrada,
+    resumo?.entradas,
     resumo?.ite_ent_qtde,
   )
 }

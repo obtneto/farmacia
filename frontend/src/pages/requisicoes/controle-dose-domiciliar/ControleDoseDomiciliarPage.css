@@ -39,6 +39,7 @@
   gap: 0.85rem;
   height: 100%;
   min-height: 0;
+  padding-inline: 0.9rem;
 }
 
 .controle-dose-domiciliar-page__edit-summary {
