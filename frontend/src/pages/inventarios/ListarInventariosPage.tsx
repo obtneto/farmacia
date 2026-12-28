@@ -173,7 +173,7 @@ function maskInventarioNumero(value: string | null): string {
   return [
     normalizedValue.slice(0, 3),
     normalizedValue.slice(3, 7),
-    normalizedValue.slice(7, 11),
+    normalizedValue.slice(7, 12).padStart(5, '0'),
   ].filter(Boolean).join('-')
 }
 

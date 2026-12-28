@@ -45,7 +45,7 @@ export function maskCpf(value: string | null | undefined): string {
 }
 
 export function maskDocumentRequisition(value: MaskValue): string {
-  const normalized = maskAlphanumeric(value).slice(0, 11)
+  const normalized = maskAlphanumeric(value).slice(0, 12)
 
   if (!normalized) {
     return ''
@@ -53,7 +53,7 @@ export function maskDocumentRequisition(value: MaskValue): string {
 
   const first = normalized.slice(0, 3)
   const second = normalized.slice(3, 7)
-  const third = normalized.slice(7, 11)
+  const third = normalized.slice(7, 12).padStart(5, '0')
 
   return [first, second, third].filter(Boolean).join('-')
 }

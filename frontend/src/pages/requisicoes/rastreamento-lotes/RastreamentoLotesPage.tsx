@@ -29,6 +29,16 @@ type LoteResumoRecord = {
   unidade?: string | null
 }
 
+type LoteEntradaRecord = {
+  ent_date?: string | null
+  ent_doc?: string | null
+  for_razao_social?: string | null
+  ite_ent_med_id?: number | string | null
+  med_descr?: string | null
+  med_und?: string | null
+  ite_ent_qtde?: number | string | null
+}
+
 type LoteSaidaRecord = {
   'Paciente/Setor'?: string | null
   ite_lote?: string | null
@@ -61,6 +71,10 @@ type DetailPanelKind = 'entrada' | 'saldo' | 'saida'
 
 async function rastrearLote(lote: string): Promise<LoteResumoRecord> {
   return apiRequest<LoteResumoRecord>(`/requisicoes/rastrear_lote/${encodeURIComponent(lote)}`)
+}
+
+async function listarEntradasLote(lote: string): Promise<LoteEntradaRecord[]> {
+  return (await apiRequest<LoteEntradaRecord[] | null>(`/entradas/itens_lote/${encodeURIComponent(lote)}`)) ?? []
 }
 
 async function listarItensLote(lote: string): Promise<LoteSaidaRecord[]> {
@@ -133,6 +147,13 @@ export function RastreamentoLotesPage() {
     queryKey: ['rastreamento-lote-saidas', submittedLote],
     queryFn: () => listarItensLote(submittedLote ?? ''),
     enabled: submittedLote !== undefined,
+    retry: false,
+  })
+
+  const entradasQuery = useQuery({
+    queryKey: ['rastreamento-lote-entradas', submittedLote],
+    queryFn: () => listarEntradasLote(submittedLote ?? ''),
+    enabled: detailPanel === 'entrada' && submittedLote !== undefined,
     retry: false,
   })
 
@@ -347,31 +368,53 @@ export function RastreamentoLotesPage() {
                 </dl>
               ) : null}
 
-              {detailPanel === 'entrada' ? (
+              {detailPanel === 'entrada' && entradasQuery.isPending ? (
+                <DataState state="loading" title="Carregando entradas..." description="Consultando entradas do lote." />
+              ) : null}
+
+              {detailPanel === 'entrada' && entradasQuery.isError ? (
+                <DataState
+                  state="error"
+                  title="Não foi possível carregar as entradas"
+                  description={getErrorMessage(entradasQuery.error)}
+                  action={<Button appearance="primary" onClick={() => void entradasQuery.refetch()}>Tentar novamente</Button>}
+                />
+              ) : null}
+
+              {detailPanel === 'entrada' && !entradasQuery.isPending && !entradasQuery.isError && !entradasQuery.data?.length ? (
+                <DataState state="empty" title="Nenhuma entrada encontrada" description="Não há entradas vinculadas ao lote." />
+              ) : null}
+
+              {detailPanel === 'entrada' && !entradasQuery.isPending && !entradasQuery.isError && !!entradasQuery.data?.length ? (
                 <div className="boname-page__table-wrap rastreamento-lotes-page__details-table">
-                  <Table
-                    autoHeight={false}
-                    bordered
-                    data={resumoQuery.data ? [resumoQuery.data] : []}
-                    fillHeight
-                    headerHeight={52}
-                    rowHeight={56}
-                  >
-                    <Column width={140} fixed>
-                      <HeaderCell>Lote</HeaderCell>
-                      <Cell>{(rowData: LoteResumoRecord) => mask.text(rowData.est_lote ?? submittedLote)}</Cell>
+                  <Table autoHeight={false} bordered data={entradasQuery.data} fillHeight headerHeight={52} rowHeight={56} virtualized>
+                    <Column width={120} fixed>
+                      <HeaderCell>Data Entrada</HeaderCell>
+                      <Cell>{(row: LoteEntradaRecord) => mask.date(row.ent_date)}</Cell>
                     </Column>
-                    <Column flexGrow={1.6} minWidth={260}>
+                    <Column width={150}>
+                      <HeaderCell>Documento</HeaderCell>
+                      <Cell>{(row: LoteEntradaRecord) => mask.text(row.ent_doc)}</Cell>
+                    </Column>
+                    <Column flexGrow={1} minWidth={150}>
+                      <HeaderCell>Fornecedor</HeaderCell>
+                      <Cell>{(row: LoteEntradaRecord) => mask.text(row.for_razao_social)}</Cell>
+                    </Column>
+                    <Column width={105}>
+                      <HeaderCell>Cód. medicamento</HeaderCell>
+                      <Cell>{(row: LoteEntradaRecord) => mask.text(row.ite_ent_med_id)}</Cell>
+                    </Column>
+                    <Column flexGrow={1.5} minWidth={160}>
                       <HeaderCell>Medicamento</HeaderCell>
-                      <Cell>{(rowData: LoteResumoRecord) => mask.text(rowData.med_descr)}</Cell>
+                      <Cell>{(row: LoteEntradaRecord) => mask.text(row.med_descr)}</Cell>
                     </Column>
-                    <Column width={118} align="center">
+                    <Column width={100} align="center">
                       <HeaderCell>Unidade</HeaderCell>
-                      <Cell>{(rowData: LoteResumoRecord) => mask.text(rowData.med_und ?? rowData.unidade)}</Cell>
+                      <Cell>{(row: LoteEntradaRecord) => mask.text(row.med_und)}</Cell>
                     </Column>
-                    <Column width={150} align="right">
+                    <Column width={120} align="right" fixed="right">
                       <HeaderCell>Qtd. Entrada</HeaderCell>
-                      <Cell>{(rowData: LoteResumoRecord) => mask.number(getQuantidadeEntrada(rowData))}</Cell>
+                      <Cell>{(row: LoteEntradaRecord) => mask.number(row.ite_ent_qtde)}</Cell>
                     </Column>
                   </Table>
                 </div>

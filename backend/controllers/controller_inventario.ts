@@ -66,7 +66,7 @@ export default class Controller_Inventarios {
         return [
             text.slice(0, 3),
             text.slice(3, 7),
-            text.slice(7, 11),
+            text.slice(7, 12).padStart(5, '0'),
         ].filter(Boolean).join('-');
     }
 

@@ -753,11 +753,8 @@ export function ListarRequisicoesPorPeriodoPage({
             ) : (
               <div className="boname-page__table-wrap listar-requisicoes-periodo-page__modal-table">
                 <Table
-                  autoHeight={false}
                   bordered
                   data={detalheItens}
-                  fillHeight
-                  height={360}
                   headerHeight={52}
                   key={`${selectedRequisicao ? getRequisicaoId(selectedRequisicao) : 'requisicao'}-${detailsTableVersion}-${detalheItens.length}`}
                   rowHeight={56}

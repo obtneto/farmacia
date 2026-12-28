@@ -10,7 +10,8 @@ node_modules/
 dist/
 
 # Notificações
-backend/utils/notificacoes.json
+backend/utils/*.json
+
 
 # Ambientes locais
 .env

@@ -58,7 +58,7 @@ export default class Controller_Requisicoes {
     }
 
     private static formatRequisitionNumber(value: unknown): string {
-        const normalized = String(value ?? '').replace(/[^a-zA-Z0-9]/g, '').toLocaleUpperCase('pt-BR').slice(0, 11);
+        const normalized = String(value ?? '').replace(/[^a-zA-Z0-9]/g, '').toLocaleUpperCase('pt-BR').slice(0, 12);
 
         if (!normalized) {
             return '';
@@ -66,7 +66,7 @@ export default class Controller_Requisicoes {
 
         const first = normalized.slice(0, 3);
         const second = normalized.slice(3, 7);
-        const third = normalized.slice(7, 11);
+        const third = normalized.slice(7, 12).padStart(5, '0');
 
         return [first, second, third].filter(Boolean).join('-');
     }
