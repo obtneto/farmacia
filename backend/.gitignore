@@ -16,6 +16,10 @@ dist-ssr
 *.local
 certificate
 
+# Notificações
+backend/utils/*.json
+
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
